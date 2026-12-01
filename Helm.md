@@ -19,8 +19,8 @@ mychart/
 │   └── NOTES.txt     # message shown after install  
 ├── charts/           # dependency (sub)charts  
 └── .helmignore  
-**How templating works**
-Templates are normal YAML with placeholders. Helm fills them from the values at render time:
+**How templating works**  
+Templates are normal YAML with placeholders. Helm fills them from the values at render time:  
 ```bash
 replicas: {{ .Values.replicaCount }}
 image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -30,7 +30,7 @@ image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
 ```
 Useful built-ins: .Release.Name, .Release.Namespace, .Chart.Name, and functions like default, quote, toYaml, include, required.
 
-**Essential commands**
+**Essential commands**  
 ```bash
 helm create mychart                      # scaffold a new chart
 helm lint mychart                        # check for errors
@@ -49,25 +49,25 @@ helm dependency update                   # pull subcharts
 ```
 Use --dry-run --debug or helm template before real deployments, and --atomic --wait --timeout 5m so a failed upgrade rolls back automatically.
 
-**Best practices**
- - Put everything configurable in values.yaml (image, resources, replicas, storage size, ingress, env vars) and document it.
- - Always set resource requests/limits, liveness/readiness probes, and labels.
- - Use _helpers.tpl for consistent names and labels.
- - Never keep secrets in plain values files. Use Sealed Secrets, External Secrets, SOPS, or Vault.
- - Pin image tags and chart versions. Avoid latest.
- - Keep one values file per environment (values-dev.yaml, values-prod.yaml).
- - Version the chart (version) separately from the app (appVersion).
- - For stateful apps like a Java app with a PVC, be careful with helm uninstall, because PVC behavior depends on the chart's retention settings.
-**Offline or restricted networks**
- - Download charts with helm pull on a connected machine, then copy the .tgz files over.
- - Make sure all container images are available from a registry the cluster can reach, and override image.repository in your values file.
+**Best practices**  
+ - Put everything configurable in values.yaml (image, resources, replicas, storage size, ingress, env vars) and document it.  
+ - Always set resource requests/limits, liveness/readiness probes, and labels.  
+ - Use _helpers.tpl for consistent names and labels.  
+ - Never keep secrets in plain values files. Use Sealed Secrets, External Secrets, SOPS, or Vault.  
+ - Pin image tags and chart versions. Avoid latest.  
+ - Keep one values file per environment (values-dev.yaml, values-prod.yaml).  
+ - Version the chart (version) separately from the app (appVersion).  
+ - For stateful apps like a Java app with a PVC, be careful with helm uninstall, because PVC behavior depends on the chart's retention settings.  
+**Offline or restricted networks**  
+ - Download charts with helm pull on a connected machine, then copy the .tgz files over.  
+ - Make sure all container images are available from a registry the cluster can reach, and override image.repository in your values file.  
 
-## 1. Install Helm in Air-gapped enviroment by Nexus artifactory
+## 1. Install Helm in Air-gapped enviroment by Nexus artifactory  
 
-**nexus setting:**
+**nexus setting:**  
 
-add repo in Nexus = raw (proxy)
-**in local server**
+add repo in Nexus = raw (proxy)  
+**in local server**  
 ```bash
 NEXUS=http://<nexus2-host>:8081/repository/<repo-name>
 VER=v3.x.y        # set the Helm version you want
