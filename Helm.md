@@ -9,16 +9,16 @@ Helm is the package manager for Kubernetes, like dnf for Rocky or npm for Node. 
  - Revision: every install or upgrade creates a numbered revision, which is what makes rollback possible.
 **Chart structure**
 
-mychart/
-├── Chart.yaml        # name, version, appVersion, dependencies
-├── values.yaml       # default configuration
-├── templates/        # Kubernetes manifests with Go templating
-│   ├── deployment.yaml
-│   ├── service.yaml
-│   ├── _helpers.tpl  # reusable template snippets
-│   └── NOTES.txt     # message shown after install
-├── charts/           # dependency (sub)charts
-└── .helmignore
+mychart/  
+├── Chart.yaml        # name, version, appVersion, dependencies  
+├── values.yaml       # default configuration  
+├── templates/        # Kubernetes manifests with Go templating  
+│   ├── deployment.yaml  
+│   ├── service.yaml  
+│   ├── _helpers.tpl  # reusable template snippets  
+│   └── NOTES.txt     # message shown after install  
+├── charts/           # dependency (sub)charts  
+└── .helmignore  
 **How templating works**
 Templates are normal YAML with placeholders. Helm fills them from the values at render time:
 ```bash
