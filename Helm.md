@@ -1,9 +1,73 @@
-## Install Helm in Air-gapped enviroment by Nexus artifactory
 
-**1- nexus setting:**
+# What Helm is
+Helm is the package manager for Kubernetes, like dnf for Rocky or npm for Node. Instead of writing and applying many separate YAML files (Deployment, Service, Ingress, ConfigMap, PVC...), you bundle them into one chart and install it with one command.
+**Core concepts**
+ - Chart: a package, i.e. a folder of templates plus default values.
+ - Release: one installed instance of a chart in a cluster. You can install the same chart several times under different release names.
+ - Repository: a place where charts are stored and shared (an HTTP repo or an OCI registry).
+ - Values: the settings you pass in to customize a chart (values.yaml, -f custom.yaml, --set key=val).
+ - Revision: every install or upgrade creates a numbered revision, which is what makes rollback possible.
+**Chart structure**
+
+mychart/
+├── Chart.yaml        # name, version, appVersion, dependencies
+├── values.yaml       # default configuration
+├── templates/        # Kubernetes manifests with Go templating
+│   ├── deployment.yaml
+│   ├── service.yaml
+│   ├── _helpers.tpl  # reusable template snippets
+│   └── NOTES.txt     # message shown after install
+├── charts/           # dependency (sub)charts
+└── .helmignore
+**How templating works**
+Templates are normal YAML with placeholders. Helm fills them from the values at render time:
+```bash
+replicas: {{ .Values.replicaCount }}
+image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+{{- if .Values.persistence.enabled }}
+# PVC block here
+{{- end }}
+```
+Useful built-ins: .Release.Name, .Release.Namespace, .Chart.Name, and functions like default, quote, toYaml, include, required.
+
+**Essential commands**
+```bash
+helm create mychart                      # scaffold a new chart
+helm lint mychart                        # check for errors
+helm template myrel ./mychart            # render the YAML locally, nothing is installed
+helm install myrel ./mychart -n app --create-namespace -f prod.yaml
+helm upgrade --install myrel ./mychart -n app -f prod.yaml   # install or update, CI/CD favorite
+helm list -A                             # list releases
+helm status myrel -n app
+helm history myrel -n app
+helm rollback myrel 2 -n app             # back to revision 2
+helm uninstall myrel -n app
+helm get values myrel -n app             # which values were used
+helm repo add / update / search repo
+helm package mychart                     # build a .tgz
+helm dependency update                   # pull subcharts
+```
+Use --dry-run --debug or helm template before real deployments, and --atomic --wait --timeout 5m so a failed upgrade rolls back automatically.
+
+**Best practices**
+ - Put everything configurable in values.yaml (image, resources, replicas, storage size, ingress, env vars) and document it.
+ - Always set resource requests/limits, liveness/readiness probes, and labels.
+ - Use _helpers.tpl for consistent names and labels.
+ - Never keep secrets in plain values files. Use Sealed Secrets, External Secrets, SOPS, or Vault.
+ - Pin image tags and chart versions. Avoid latest.
+ - Keep one values file per environment (values-dev.yaml, values-prod.yaml).
+ - Version the chart (version) separately from the app (appVersion).
+ - For stateful apps like a Java app with a PVC, be careful with helm uninstall, because PVC behavior depends on the chart's retention settings.
+**Offline or restricted networks**
+ - Download charts with helm pull on a connected machine, then copy the .tgz files over.
+ - Make sure all container images are available from a registry the cluster can reach, and override image.repository in your values file.
+
+## 1. Install Helm in Air-gapped enviroment by Nexus artifactory
+
+**nexus setting:**
 
 add repo in Nexus = raw (proxy)
-**2- in local server**
+**in local server**
 ```bash
 NEXUS=http://<nexus2-host>:8081/repository/<repo-name>
 VER=v3.x.y        # set the Helm version you want
@@ -42,9 +106,9 @@ Add to ~/.bashrc to be permanent.
 ## 3. Installing an App
 The easiest way to start is to scaffold a chart:
 ```bash
-helm create myapp
-helm lint myapp
-helm template myrel ./myapp        # only shows the YAML, installs nothing
+helm create myapp   # scaffold a new chart
+helm lint myapp      # check for errors
+helm template myrel ./myapp        # only shows the YAML, installs nothing   # render the YAML locally, nothing is installed
 helm install myrel ./myapp -n demo --create-namespace
 helm list -n demo
 kubectl get all -n demo
