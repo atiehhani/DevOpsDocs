@@ -62,6 +62,44 @@ Use --dry-run --debug or helm template before real deployments, and --atomic --w
  - Download charts with helm pull on a connected machine, then copy the .tgz files over.  
  - Make sure all container images are available from a registry the cluster can reach, and override image.repository in your values file.  
 
+## OCI in Helm
+
+OCI in Helm means storing and distributing Helm charts in an OCI registry, the same kind of registry that holds container images (Harbor, Docker Hub, GHCR, ECR, Nexus). Instead of a classic repo with an index.yaml, a chart is pushed and pulled just like a container image.
+
+Main difference from a traditional repo
+
+**Traditional repo:** a web server with an index.yaml file plus .tgz files, used with helm repo add
+**OCI:** no index.yaml and no helm repo add; you reference the chart directly with the oci:// prefix
+
+Internal structure (artifact)
+
+Each chart is stored as an OCI artifact with three parts:
+
+Manifest: a JSON file that describes the layers
+Config: the contents of Chart.yaml, with the custom mediaType application/vnd.cncf.helm.config.v1+json
+Layer: the chart's .tgz file itself, with the mediaType application/vnd.cncf.helm.chart.content.v1.tar+gzip
+
+The chart version becomes the tag in the registry.
+
+Common commands
+```bash
+bash
+helm registry login registry.example.com
+helm package mychart/
+helm push mychart-1.0.0.tgz oci://registry.example.com/charts
+helm pull oci://registry.example.com/charts/mychart --version 1.0.0
+helm install myrel oci://registry.example.com/charts/mychart --version 1.0.0
+```
+**Note:** with helm push, you only give the path up to the project or repo; the chart name is taken from the file itself.
+
+**Advantages and limitations**
+
+You can use the same registry you already use for images (such as your own Nexus or Harbor) for charts too, which is very convenient for air-gapped environments.
+Signing, provenance, and access control are supported and integrated with the registry.
+helm search repo doesn't work with OCI; you need to know the address and version yourself.
+If a semver version contains +, it is converted to _ in the tag.
+
+
 ## 1. Install Helm in Air-gapped enviroment by Nexus artifactory  
 
 **nexus setting:**  
