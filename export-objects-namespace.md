@@ -60,7 +60,7 @@ echo "stores them) — handle the output directory accordingly if it contains an
 ```
      
 
-
+خروجی:
 
 
 1. configmaps/kube-root-ca.crt: A default ConfigMap that Kubernetes creates automatically in every namespace.
