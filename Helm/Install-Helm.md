@@ -29,7 +29,7 @@ sudo mv linux-amd64/helm /usr/local/bin/helm
 helm version
 ```
 If you can't reach Nexus, copy the file with **scp** instead. The rest is the same.  
-## Install helm with Nexus with net on vm without net
+#### Install helm with Nexus with net on vm without net
 1- Add a helm (raw proxy) repo in nexus 
 2- In Remote Url https://get.helm.sh
 1- Add helm (proxy) repo in Nexus
