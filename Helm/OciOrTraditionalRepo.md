@@ -72,3 +72,41 @@ Which to choose?
 
 Public charts (prometheus, ingress-nginx, etc.): use helm proxy, it's simpler.
 Your own internal charts: either works. OCI is cleaner but needs a docker repo.
+tting up an OCI repo on Nexus
+
+**Important note:** in Nexus, OCI charts use the Docker (hosted) type, not the Helm (hosted) type, which is meant for the classic repo with index.yaml.
+
+Enable the Realm: under Security > Realms, enable Docker Bearer Token Realm.
+Create the repo: under Repositories > Create repository, choose docker (hosted):
+Set an HTTP or HTTPS connector port for the repo (for example 8082)
+If you want to pull without logging in, check Allow anonymous docker pull
+Set the Deployment policy to Allow redeploy (if you want to push the same version again)
+Create a user and permissions: create a role with the privileges nx-repository-view-docker-<repo>-* and assign it to the user.
+Login and push:
+```bash
+helm registry login nexus.example.com:8082 -u myuser
+helm package mychart/
+helm push mychart-1.0.0.tgz oci://nexus.example.com:8082/charts
+```
+Install from it:
+```bash
+helm install myrel oci://nexus.example.com:8082/charts/mychart --version 1.0.0
+```
+If you don't have TLS: with Helm 3.13 or newer, use --plain-http in the push, pull, and install commands. If you use an internal certificate (your own CA), use --ca-file.
+
+Setting up on Harbor  
+Create a Project (for example charts).  
+Create a Robot Account or a user with push and pull access for that project.  
+Login and push:  
+```bash
+helm registry login harbor.example.com -u myuser
+helm push mychart-1.0.0.tgz oci://harbor.example.com/charts
+The chart appears in the Artifacts section of that project. In newer Harbor versions (2.8 and later), ChartMuseum has been removed and only OCI is supported.
+```
+**Common notes**  
+
+Since helm search repo doesn't work, view the list of charts and tags from the registry's own UI.
+In an air-gapped environment, you can helm pull the chart on a connected machine and then helm push it to the internal registry.
+The images inside the chart must be available separately on the same registry, and their addresses changed in values.yaml.
+
+If you'd like, I can walk you through the exact steps for your own Nexus (with port and TLS) step by step.
