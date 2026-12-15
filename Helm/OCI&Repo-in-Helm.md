@@ -1,31 +1,39 @@
+**OCI** in Helm means storing and distributing Helm charts in an OCI registry, the same kind of registry that holds container images (Harbor, Docker Hub, GHCR, ECR, Nexus). Instead of a classic repo with an index.yaml, a chart is pushed and pulled just like a container image.
 
-### What helm lint does
+Main difference from a traditional repo  
 
-It checks your chart without installing it:
+Traditional repo: a web server with an index.yaml file plus .tgz files, used with helm repo add
+OCI: no index.yaml and no helm repo add; you reference the chart directly with the oci:// prefix
 
-Chart structure: Chart.yaml exists, required fields (name, version, apiVersion), valid version format
-YAML syntax: indentation and format errors in values.yaml and templates/
-Template rendering: renders templates with your values and reports Go template errors
-Output validity: the rendered manifests must be valid YAML
-Best-practice hints: e.g. missing icon
+Internal structure (artifact)  
 
-Output levels:
+Each chart is stored as an OCI artifact with three parts:  
 
-[INFO]: suggestion only
-[WARNING]: possible problem, lint still passes
-[ERROR]: serious problem, non-zero exit code
+**Manifest**: a JSON file that describes the layers  
+**Config**: the contents of Chart.yaml, with the custom mediaType application/vnd.cncf.helm.config.v1+json  
+**Layer**: the chart's .tgz file itself, with the mediaType application/vnd.cncf.helm.chart.content.v1.tar+gzip  
 
-Examples:
+The chart version becomes the tag in the registry.
+
+Common commands
 
 ```bash
-helm lint ./mychart
-helm lint ./mychart -f my-values.yaml
-helm lint ./mychart --set image.tag=1.2.3
-helm lint ./mychart --strict   # warnings count as errors
+helm registry login registry.example.com
+helm package mychart/
+helm push mychart-1.0.0.tgz oci://registry.example.com/charts
+helm pull oci://registry.example.com/charts/mychart --version 1.0.0
+helm install myrel oci://registry.example.com/charts/mychart --version 1.0.0
 ```
-Limitation: it never talks to the cluster, so it can't tell whether an apiVersion/kind is supported or whether a StorageClass exists. Use helm template to see the final manifests and helm install --dry-run to test against the cluster. CI/CD usually runs lint first, then template.  
+**Note:** with helm push, you only give the path up to the project or repo; the chart name is taken from the file itself.
 
-3. Nexus: raw, helm proxy, and OCI
+#### Advantages and limitations
+
+You can use the same registry you already use for images (such as your own Nexus or Harbor) for charts too, which is very convenient for air-gapped environments.  
+Signing, provenance, and access control are supported and integrated with the registry.
+helm search repo doesn't work with OCI; you need to know the address and version yourself.  
+If a semver version contains +, it is converted to _ in the tag.  
+
+#### Nexus: raw, helm proxy, and OCI
 
 What is raw? A plain "folder of files" over HTTP. Nexus knows nothing about the format and just stores and serves files by path. Good for the Helm binary, not for charts.    
 
