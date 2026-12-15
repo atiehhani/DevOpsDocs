@@ -48,6 +48,31 @@ helm package mychart                     # build a .tgz
 helm dependency update                   # pull subcharts
 ```
 Use --dry-run --debug or helm template before real deployments, and --atomic --wait --timeout 5m so a failed upgrade rolls back automatically.
+### What helm lint does
+
+It checks your chart without installing it:
+
+Chart structure: Chart.yaml exists, required fields (name, version, apiVersion), valid version format
+YAML syntax: indentation and format errors in values.yaml and templates/
+Template rendering: renders templates with your values and reports Go template errors
+Output validity: the rendered manifests must be valid YAML
+Best-practice hints: e.g. missing icon
+
+Output levels:
+
+[INFO]: suggestion only
+[WARNING]: possible problem, lint still passes
+[ERROR]: serious problem, non-zero exit code
+
+Examples:
+
+```bash
+helm lint ./mychart
+helm lint ./mychart -f my-values.yaml
+helm lint ./mychart --set image.tag=1.2.3
+helm lint ./mychart --strict   # warnings count as errors
+```
+Limitation: it never talks to the cluster, so it can't tell whether an apiVersion/kind is supported or whether a StorageClass exists. Use helm template to see the final manifests and helm install --dry-run to test against the cluster. CI/CD usually runs lint first, then template.  
 
 **Best practices**  
  - Put everything configurable in values.yaml (image, resources, replicas, storage size, ingress, env vars) and document it.  
