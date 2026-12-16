@@ -82,7 +82,7 @@ Notes
 I removed .spec.volumeName from the PVC. That makes it a new claim in a new cluster. If you want the file to re-bind to the existing Longhorn volume in the same cluster, keep the correct volumeName (check it with kubectl get pvc beta-longhorn-pvc -o jsonpath='{.spec.volumeName}').
 Your export-clean.sh already does all of this automatically, so you only need these manual commands if you want to export a single object.
 
-i want create helm chart
+I want create helm chart
 
 Here is a complete chart built from your three exported files, with the changing values moved into values.yaml.
 
@@ -98,7 +98,6 @@ mkdir -p templates
 
 2. Chart.yaml
 ```bash
-yaml
 apiVersion: v2
 name: beta-rial-digital-chart
 description: Helm chart for beta-rial-digital
@@ -108,7 +107,6 @@ appVersion: "beta-169"
 ```
 3. values.yaml
 ```bash
-yaml
 replicaCount: 1
 
 image:
@@ -136,7 +134,6 @@ persistence:
 ```
 4. templates/deployment.yaml
 ```bash
-yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -174,7 +171,6 @@ spec:
 ```
 5. templates/service.yaml
 ```bash
-yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -192,7 +188,6 @@ spec:
 ```
 6. templates/pvc.yaml
 ```bash
-yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
