@@ -7,20 +7,20 @@ https://gist.github.com/ishad0w/788555191c7037e249a439542c53e170#file-sources-li
 
 
   
-## Install Containerd
+#### Install Containerd
 ```bash
 wget https://github.com/containerd/containerd/releases/download/v1.6.31/containerd-1.6.31-linux-amd64.tar.gz  
 
 tar Cxzvf /usr/local/ containerd-1.6.31-linux-amd64.tar.gz 
 ```
-## containerd Service
+#### containerd Service
 ```bash
 wget https://raw.githubusercontent.com/containerd/containerd/main/containerd.service
-
+mv containerd.service /etc/systemd/system/
 mv containerd.service /usr/lib/systemd/system/
 ```
 
-## Download runc
+#### Download runc
 ```bash
 https://github.com/opencontainers/runc/releases/download/v1.1.12/runc.amd64
 
@@ -74,11 +74,11 @@ net.bridge.bridge-nf-call-ip6tables = 1
 net.ipv4.ip_forward                 = 1
 EOF
 ```
-## Apply sysctl params without reboot
+#### Apply sysctl params without reboot
 ```bash
 sudo sysctl --system
 ```
-## برای فوروارد کردن نتورک بریجتون اجازه شو میده
+#### برای فوروارد کردن نتورک بریجتون اجازه شو میده
 ```bash
 # sysctl params required by setup, params persist across rebootscat <<EOF | sudo tee /etc/sysctl.d/k8s.conf net.ipv4.ip_forward = 1 EOF
 # Apply sysctl params without reboot
@@ -99,7 +99,29 @@ apt install kubelet=1.27.12-1.1 kubeadm=1.27.12-1.1 kubectl=1.27.12-1.1 -y
 ```
 ## بعدش باید کلاسترمو نصب کنم  
  از اینجا به بعد را مستر و ورکر جدا میشود
-## برای دسترسی شما به کلاستر
+ 
+
+## روی مستر میزنیم:
+
+```bash
+kubeadm init --pod-network-cidr=10.10.0.0/16 --apiserver-advertise-address=192.168.1.5 --kubernetes-version 1.27.12
+```
+
+اگر init  خالی بزنیم با یک سری پامترهای دیفالت جلو میره:
+
+
+بعد از نصب کلاستر بزنیم kubectl get node ارور می دهد چون اصلا نمیدونه api-server  کیه و دسترسی هم نداره به کلاستر.
+باید دسترسی رو بهش بدیم:
+  ی فایل هنگام initialize   کردن میسازه که اطلاعات دسترسی به کلاستر هستش  
+  اینطوری بهش بدیم کار میکنه
+
+```bash
+kubectl get node --kubeconfig /etc/Kubernetes/admin.conf
+```
+ولی هر بار که نمیشه اینو پاس داد پس فایل رو در مسیر زیر با نام config  میزاریم
+
+
+#### برای دسترسی شما به کلاستر
 
 اینو بزنی نود مسترتو نشون میده
 ```bash
@@ -138,6 +160,7 @@ kubectl label node worker1 Kubernetes.io/role=worker-1-A
 برای اینکه auto -complete kubectl رو فعال کنید توی بشش
 
 ```bash
+dnf install -y bash-completion
 source <(kubectl completion bash) --> kubectl auto complete
 echo 'source <(kubectl completion bash)' >> ~/.bashrc
 ```
@@ -242,28 +265,6 @@ host."https://registry.dokcer.ir".capabilities = ["pull", "resolve"]
 plugins."io.containerd.grpc.v1.cri".registry
 ```
 ==================================================================================================================================================================  
-
-## روی مستر میزنیم:
-
-```bash
-kubeadm init --pod-network-cidr=10.10.0.0/16 --apiserver-advertise-address=192.168.1.5 --kubernetes-version 1.27.12
-```
-
-اگر init  خالی بزنیم با یک سری پامترهای دیفالت جلو میره:
-
-=================================
-بعد از نصب کلاستر بزنیم kubectl get node ارور می دهد چون اصلا نمیدونه api-server  کیه و دسترسی هم نداره به کلاستر.
-باید دسترسی رو بهش بدیم:
-ی فایل هنگام initialize   کردن میسازه که اطلاعات دسترسی به کلاستر هستش
-```bash
-kubectl get node --kubeconfig /etc/Kubernetes/admin.conf
-```
-اینطوری بهش بدیم کار میکنه
-ولی هر بار که نمیشه اینو پاس داد پس فایل رو در مسیر زیر با نام config  میزاریم
-```bash
-$HOME/.kube/config
-```
-
 ```bash
 kubectl get namespace 
 kubectl get ns
