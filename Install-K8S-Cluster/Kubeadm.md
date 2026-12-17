@@ -1,26 +1,27 @@
+```bash
 sni proxy  
 https://github.com/myxuchangbin/dnsmasq_sniproxy_install  
-================================================  
+```  
 
 https://gist.github.com/ishad0w/788555191c7037e249a439542c53e170#file-sources-list  
 
-=============   
+
 https://github.com/containernetworking/plugins/  
-=================  
-## نصب containerd
+  
+## Install Containerd
 ```bash
 wget https://github.com/containerd/containerd/releases/download/v1.6.31/containerd-1.6.31-linux-amd64.tar.gz  
 
 tar Cxzvf /usr/local/ containerd-1.6.31-linux-amd64.tar.gz 
 ```
-## containerd سرویش
+## containerd Service
 ```bash
 wget https://raw.githubusercontent.com/containerd/containerd/main/containerd.service
 
 mv containerd.service /usr/lib/systemd/system/
 ```
 
-## دانلود runc
+## Download runc
 ```bash
 https://github.com/opencontainers/runc/releases/download/v1.1.12/runc.amd64
 
