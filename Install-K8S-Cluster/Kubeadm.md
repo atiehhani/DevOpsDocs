@@ -28,7 +28,6 @@ https://github.com/opencontainers/runc/releases/download/v1.1.12/runc.amd64
 wget (amd64)
 install -m 755 runc.amd64 /usr/local/sbin/runc
 ```
-+  
 ## باعث میشه تنظیمات containerd  ساخته بشه
 ```bash
 containerd config default | tee /etc/containerd/config.toml
