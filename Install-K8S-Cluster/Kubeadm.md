@@ -6,7 +6,6 @@ https://github.com/myxuchangbin/dnsmasq_sniproxy_install
 https://gist.github.com/ishad0w/788555191c7037e249a439542c53e170#file-sources-list  
 
 
-https://github.com/containernetworking/plugins/  
   
 ## Install Containerd
 ```bash
@@ -36,6 +35,7 @@ containerd config default | tee /etc/containerd/config.toml
 
 ## از طریق درایو با دنیای بیرون ارتباط میگیره
 ```bash
+https://github.com/containernetworking/plugins/  
 https://github.com/containernetworking/plugins/releases/download/v1.4.1/cni-plugins-linux-amd64-v1.4.1.tgz
 curl -LO https://github.com/containernetworking/plugins/releases/download/v1.8.0/cni-plugins-linux-amd64-v1.8.0.tgz
 ```
