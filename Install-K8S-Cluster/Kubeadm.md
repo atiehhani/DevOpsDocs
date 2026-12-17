@@ -50,9 +50,11 @@ tar Cxzvf /usr/cni/bin/  cni-plugins-linux-amd64-v1.4.1.tgz
  ```bash
 vim /etc/containerd/config.toml
 ```
-plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc
-اینو که پیدا کردیم خط پایین رو اضافه میکنیم
+plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc  
+اینو که پیدا کردیم خط پایین رو اضافه میکنیم  
+```bash
 SystemdCgroup = true
+```
 
 این قسمت توی سایت کوبر حذف شده
 پایینی رو میزنیم
