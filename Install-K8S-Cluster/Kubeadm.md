@@ -162,7 +162,7 @@ https://v1-27.docs.kubernetes.io/docs/setup/production-environment/tools/kubeadm
 
 ..................
 
-
+```bash
 
 Pause
 
@@ -240,6 +240,7 @@ server = "https://registry-1.docker.io"
 host."https://registry.dokcer.ir".capabilities = ["pull", "resolve"]
 ========
 plugins."io.containerd.grpc.v1.cri".registry
+```
 ==================================================================================================================================================================  
 
 ## روی مستر میزنیم:
@@ -259,26 +260,32 @@ kubectl get node --kubeconfig /etc/Kubernetes/admin.conf
 ```
 اینطوری بهش بدیم کار میکنه
 ولی هر بار که نمیشه اینو پاس داد پس فایل رو در مسیر زیر با نام config  میزاریم
+```bash
 $HOME/.kube/config
-===========================
+```
+
+```bash
 kubectl get namespace 
 kubectl get ns
-namespas پیش فرض  default  است
-========================================
-kubeadm reset  ریست میکنیم و دوباره init  میکنیم
-====================================
+```
+namespas پیش فرض  default   است  
+
+kubeadm reset  ریست میکنیم و دوباره init  میکنیم  
+```bash
 kubectl get pod -n kube-system -o wide
-=============================================
-kubectl version 
+
+kubectl version
+```
 ورژن کوبرنتیز
-======================
-ls /opt/cni/bin 
+```bash
+ls /opt/cni/bin
+```
 باینری فایل ها 
 اینجا calico  را میاره
-==================
+```bash
 kubectl -n kube-system exec -it etcd-master1 -- etcdctl get / --cert="/etc/kubernetes/pki/etcd/server.crt" --cacert="/etc/kubernetes/pki/etcd/ca.crt" --key="/etc/kubernetes/pki/etcd/server.key" --prefix --keys-only
-======
-
+```
+```bash
 https://kubernetes.io/docs/reference/
 ===========
 https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/
@@ -426,15 +433,10 @@ https://github.com/containerd/nerdctl/releases/download/v1.7.6/nerdctl-full-1.7.
 ===========
 server = "https://registry-1.docker.io"
 host."https://registry.dokcer.ir".capabilities = ["pull", "resolve"]
-========
-توی config.toml در مسیر /etc/containerd/ دنبال این عبارت بگردیم
-و فایل cert.d  رو بهش معرفی کنیم
-plugins."io.containerd.grpc.v1.cri".registry
-========
+```
 
-
-
-
-
+توی config.toml در مسیر /etc/containerd/ دنبال این عبارت بگردیم  
+و فایل cert.d  رو بهش معرفی کنیم  
+plugins."io.containerd.grpc.v1.cri".registry  
 
 
