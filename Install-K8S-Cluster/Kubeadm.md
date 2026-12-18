@@ -18,7 +18,22 @@ tar Cxzvf /usr/local/ containerd-1.6.31-linux-amd64.tar.gz
 wget https://raw.githubusercontent.com/containerd/containerd/main/containerd.service
 mv containerd.service /etc/systemd/system/
 mv containerd.service /usr/lib/systemd/system/
+systemctl start containerd
+systemctl enable containerd
 ```
+if kubeadm init ... encounter error about containerd:  
+Check CRI plugin configuration:  
+Ensure that /etc/containerd/config.toml does not contain disabled_plugins = ["cri"]. If it does, remove that line and restart containerd.  
+
+If the socket path differs, you can explicitly specify it when running kubeadm:
+```bash
+#Verify the socket exists:
+ls -l /var/run/containerd/containerd.sock
+journalctl -u containerd -xe
+kubeadm init ... --cri-socket unix:///var/run/containerd/containerd.sock
+```
+Recommended Execution Order  
+First resolve the containerd issue, confirm the socket exists, then decide whether to increase memory or add --ignore-preflight-errors=Mem based on your situation, and finally rerun the complete command.
 
 #### Download runc
 ```bash
@@ -84,7 +99,7 @@ sudo sysctl --system
 # Apply sysctl params without reboot
 sudo sysctl --system
 ```
-## اضافه کردن repoکوبر به سرور
+#### اضافه کردن repoکوبر به سرور
 ```bash
 https://kubernetes.io/releases/
 ```
@@ -108,7 +123,28 @@ kubeadm init --pod-network-cidr=10.10.0.0/16 --apiserver-advertise-address=192.1
 ```
 
 اگر init  خالی بزنیم با یک سری پامترهای دیفالت جلو میره:
+When kubeadm init has not been successfully completed, /var/lib/kubelet/config.yaml (or kubelet-config.yaml) is usually not yet generated. kubelet attempts to load this file at startup; if it does not exist, it exits directly with code 1.  
+Approach: You do not need to manually create this file. kubeadm init will write the configuration and start kubelet during the kubelet-start phase. In other words, it is normal for kubelet to fail to start before kubeadm init completes  
+Add the --image-repository parameter to kubeadm init to replace the official registry with a domestic mirror. For example,  
+```bash
+kubeadm init \
+  --pod-network-cidr=10.10.0.0/16 \
+  --apiserver-advertise-address=192.168.239.146 \
+  --kubernetes-version 1.37.4 \
+  --image-repository=registry.cn-hangzhou.aliyuncs.com/google_containers
+  ```
+  Or
+  Alternative: Pre-pull images then initialize
 
+If you don't want to modify the init command, you can first pull the images using a mirror, then manually tag them as registry.k8s.io/...:  
+kubeadm itself does not pull images; it calls containerd to do so.  
+```bash
+# First pull using Alibaba Cloud mirror
+kubeadm config images pull --image-repository=registry.cn-hangzhou.aliyuncs.com/google_containers
+
+# Then re-run the original init command
+kubeadm init --pod-network-cidr=10.10.0.0/16 --apiserver-advertise-address=192.168.239.146 --kubernetes-version 1.37.4
+```
 
 بعد از نصب کلاستر بزنیم kubectl get node ارور می دهد چون اصلا نمیدونه api-server  کیه و دسترسی هم نداره به کلاستر.
 باید دسترسی رو بهش بدیم:
@@ -152,7 +188,7 @@ kubeadm tocken create --print-join-command --ttl 1h
 ```bash
 kubectl label node worker2 k8s.
 ```
-## میتوینم توی کوبر به سرویس هامون label اساین کنیم
+#### میتوینم توی کوبر به سرویس هامون label اساین کنیم
 وقتی kubectl get node می زنیم roles ورکرهامون رو none نشون میده که مهمم نیس ولی میتونیم  label بزنیم
 ```bash
 kubectl label node worker1 Kubernetes.io/role=worker-1-A
@@ -163,8 +199,9 @@ kubectl label node worker1 Kubernetes.io/role=worker-1-A
 dnf install -y bash-completion
 source <(kubectl completion bash) --> kubectl auto complete
 echo 'source <(kubectl completion bash)' >> ~/.bashrc
+source /usr/share/bash-completion/bash_completion
 ```
-## کار کردن با containerd با ctr میشه  , با nrdctl هم میشه که عین داکر تقریبا
+#### کار کردن با containerd با ctr میشه  , با nrdctl هم میشه که عین داکر تقریبا
 
 ```bash
 https://github.com/containerd/nerdctl   گیت هاب
