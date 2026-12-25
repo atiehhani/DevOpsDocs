@@ -1,3 +1,7 @@
+Crete Repo:  
+NEXUS_PASS='new pass' ./create-repos.sh  
+
+create-repos.sh:  
 ```bash
 #!/usr/bin/env bash
 # Run AFTER first login (EULA accepted):  NEXUS_PASS='...' ./create-repos.sh
