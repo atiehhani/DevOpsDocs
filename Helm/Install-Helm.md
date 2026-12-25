@@ -30,9 +30,9 @@ helm version
 ```
 If you can't reach Nexus, copy the file with **scp** instead. The rest is the same.  
 #### **Install helm with Nexus with net on vm without net**
-1- Add a helm (raw proxy) repo in nexus 
-2- In Remote Url https://get.helm.sh
-1- Add helm (proxy) repo in Nexus
+1- Add a helm (raw proxy) repo in nexus  
+2- In Remote Url https://get.helm.sh  
+1- Add helm (proxy) repo in Nexus  
 Example:
 ```bash
 curl -O http://192.168.227.138:8081/repository/helm-raw/helm-v3.16.2-linux-amd64.tar.gz
