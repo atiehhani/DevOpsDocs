@@ -1,3 +1,5 @@
+Install Nexus on ubuntu with nexus image:  
+install.sh:  
 ```bash
 #!/usr/bin/env bash
 # Run on the Ubuntu Nexus server:  sudo DOMAIN=nexus.lan IP=192.168.1.10 ./install.sh
